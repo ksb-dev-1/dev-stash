@@ -1,0 +1,224 @@
+import { defineRelationsPart } from "drizzle-orm";
+import {
+  boolean,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  unique,
+} from "drizzle-orm/pg-core";
+
+import { user } from "./auth";
+
+export const itemType = pgEnum("item_type", [
+  "snippet",
+  "command",
+  "prompt",
+  "note",
+  "link",
+  "file",
+  "image",
+]);
+
+export const item = pgTable(
+  "item",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    type: itemType("type").notNull(),
+    title: text("title").notNull(),
+    description: text("description"),
+    content: text("content"),
+    language: text("language"),
+    url: text("url"),
+    fileUrl: text("file_url"),
+    filePublicId: text("file_public_id"),
+    fileName: text("file_name"),
+    fileSize: integer("file_size"),
+    isFavorite: boolean("is_favorite").default(false).notNull(),
+    isPinned: boolean("is_pinned").default(false).notNull(),
+    isPublic: boolean("is_public").default(false).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("item_user_id_idx").on(table.userId)],
+);
+
+export const collection = pgTable(
+  "collection",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description"),
+    isFavorite: boolean("is_favorite").default(false).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("collection_user_id_idx").on(table.userId)],
+);
+
+export const itemCollection = pgTable(
+  "item_collection",
+  {
+    itemId: text("item_id")
+      .notNull()
+      .references(() => item.id, { onDelete: "cascade" }),
+    collectionId: text("collection_id")
+      .notNull()
+      .references(() => collection.id, { onDelete: "cascade" }),
+    addedAt: timestamp("added_at").defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.itemId, table.collectionId] }),
+    index("item_collection_collection_id_idx").on(table.collectionId),
+  ],
+);
+
+export const tag = pgTable(
+  "tag",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("tag_user_id_idx").on(table.userId),
+    unique("tag_user_id_name_unique").on(table.userId, table.name),
+  ],
+);
+
+export const itemTag = pgTable(
+  "item_tag",
+  {
+    itemId: text("item_id")
+      .notNull()
+      .references(() => item.id, { onDelete: "cascade" }),
+    tagId: text("tag_id")
+      .notNull()
+      .references(() => tag.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.itemId, table.tagId] }),
+    index("item_tag_tag_id_idx").on(table.tagId),
+  ],
+);
+
+export const subscription = pgTable("subscription", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  userId: text("user_id")
+    .notNull()
+    .unique()
+    .references(() => user.id, { onDelete: "cascade" }),
+  stripeCustomerId: text("stripe_customer_id").notNull().unique(),
+  stripeSubscriptionId: text("stripe_subscription_id").unique(),
+  status: text("status").notNull(),
+  currentPeriodEnd: timestamp("current_period_end"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+});
+
+export const itemVersion = pgTable(
+  "item_version",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => item.id, { onDelete: "cascade" }),
+    // A copy of the item's values BEFORE an edit.
+    title: text("title").notNull(),
+    description: text("description"),
+    content: text("content"),
+    language: text("language"),
+    url: text("url"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("item_version_item_id_idx").on(table.itemId)],
+);
+
+// Drizzle v1 relations for the app tables.
+//
+// Relation parts are merged with a shallow spread in src/db/index.ts, so a
+// table's relations must live in exactly one part. `user` belongs to
+// authRelations (generated by Better Auth), so this part does not define a
+// `user` key: query a user's items with `where: { userId }` instead of
+// `user.with.items`.
+export const appRelations = defineRelationsPart(
+  {
+    user,
+    item,
+    collection,
+    itemCollection,
+    tag,
+    itemTag,
+    subscription,
+    itemVersion,
+  },
+  (r) => ({
+    item: {
+      user: r.one.user({ from: r.item.userId, to: r.user.id }),
+      // Many-to-many through the junction tables.
+      collections: r.many.collection({
+        from: r.item.id.through(r.itemCollection.itemId),
+        to: r.collection.id.through(r.itemCollection.collectionId),
+      }),
+      tags: r.many.tag({
+        from: r.item.id.through(r.itemTag.itemId),
+        to: r.tag.id.through(r.itemTag.tagId),
+      }),
+      versions: r.many.itemVersion({
+        from: r.item.id,
+        to: r.itemVersion.itemId,
+      }),
+    },
+    collection: {
+      user: r.one.user({ from: r.collection.userId, to: r.user.id }),
+      items: r.many.item({
+        from: r.collection.id.through(r.itemCollection.collectionId),
+        to: r.item.id.through(r.itemCollection.itemId),
+      }),
+    },
+    tag: {
+      user: r.one.user({ from: r.tag.userId, to: r.user.id }),
+      items: r.many.item({
+        from: r.tag.id.through(r.itemTag.tagId),
+        to: r.item.id.through(r.itemTag.itemId),
+      }),
+    },
+    subscription: {
+      user: r.one.user({ from: r.subscription.userId, to: r.user.id }),
+    },
+    itemVersion: {
+      item: r.one.item({ from: r.itemVersion.itemId, to: r.item.id }),
+    },
+  }),
+);
