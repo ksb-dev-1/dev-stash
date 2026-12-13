@@ -16,11 +16,11 @@ const PUBLIC_ROUTES: string[] = [
 ];
 
 // Runs before every request that `config.matcher` (below) lets through.
-//
+
 // A quick, optimistic check: it only looks for the session cookie and never
 // touches the database. Next.js: Proxy runs on every route, including
 // prefetches, so "avoid database checks to prevent performance issues".
-//
+
 // It does NOT verify the cookie, so on its own it is not a security check.
 // Pages do the real check with getCurrentUser() / getSession() from
 // "@/lib/session".
