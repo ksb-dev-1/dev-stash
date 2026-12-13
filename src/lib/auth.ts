@@ -1,0 +1,113 @@
+import { after } from "next/server";
+
+import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
+import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import { nextCookies } from "better-auth/next-js";
+
+import { db } from "@/db";
+import * as schema from "@/db/schema";
+import { sendResetPasswordEmail, sendVerificationEmail } from "@/lib/email";
+import { requireEnv } from "@/lib/env";
+import { passwordSchema } from "@/validation/auth/auth-validation";
+
+// The endpoints that set a password, and the body field that holds it.
+const PASSWORD_FIELD_BY_PATH: Record<string, "password" | "newPassword"> = {
+  "/sign-up/email": "password",
+  "/reset-password": "newPassword",
+  "/change-password": "newPassword",
+};
+
+// BETTER_AUTH_SECRET and BETTER_AUTH_URL are read from the environment
+// automatically, so they don't appear here.
+export const auth = betterAuth({
+  appName: "Dev Cache",
+
+  database: drizzleAdapter(db, {
+    provider: "pg",
+    // The generated tables, so the adapter can find user, session, account
+    // and verification by name.
+    schema,
+    // Multi-row writes (e.g. sign-up creates a user and an account) either
+    // all succeed or all roll back. Possible because of the WebSocket driver.
+    transaction: true,
+  }),
+
+  emailAndPassword: {
+    enabled: true,
+    // No session until the user clicks the link in the verification email.
+    requireEmailVerification: true,
+    // After a password reset, sign out every other device.
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendResetPasswordEmail({ to: user.email, name: user.name, url });
+    },
+  },
+
+  emailVerification: {
+    sendOnSignUp: true,
+    // An unverified user who tries to sign in gets a fresh link.
+    sendOnSignIn: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendVerificationEmail({ to: user.email, name: user.name, url });
+    },
+  },
+
+  socialProviders: {
+    github: {
+      clientId: requireEnv("GITHUB_CLIENT_ID"),
+      clientSecret: requireEnv("GITHUB_CLIENT_SECRET"),
+    },
+    google: {
+      clientId: requireEnv("GOOGLE_CLIENT_ID"),
+      clientSecret: requireEnv("GOOGLE_CLIENT_SECRET"),
+    },
+  },
+
+  session: {
+    // Session reads (GET, and auth.api.getSession on the server) never write.
+    // Server Components can't set cookies, so extending the session there would
+    // update the database but not the cookie. Instead, when the daily extension
+    // is due, the browser's useSession() does it with a POST to
+    // /api/auth/get-session, which updates the database and the cookie together.
+    deferSessionRefresh: true,
+  },
+
+  hooks: {
+    // Runs on the server before every auth endpoint. It applies the same zod
+    // password rule the forms use, so the rule can't be skipped by calling
+    // the API directly. It runs before the endpoint, so a rejected password
+    // creates nothing and doesn't use up a reset link.
+    before: createAuthMiddleware(async (ctx) => {
+      const field = PASSWORD_FIELD_BY_PATH[ctx.path];
+      if (!field) return;
+
+      const password: unknown = ctx.body?.[field];
+      // Missing or not a string: leave it to the endpoint's own validation.
+      if (typeof password !== "string") return;
+
+      const result = passwordSchema.safeParse(password);
+      if (!result.success) {
+        throw new APIError("BAD_REQUEST", {
+          message: result.error.issues[0].message,
+        });
+      }
+    }),
+  },
+
+  advanced: {
+    // Better Auth hands email sends to this handler. Next's after() runs them
+    // once the response is sent, so the response time is the same whether or
+    // not an email went out, and attackers can't time requests to learn
+    // which addresses have accounts.
+    backgroundTasks: { handler: after },
+  },
+
+  // Lets Server Actions that call auth.api.* set the session cookie.
+  // Must stay the last plugin.
+  plugins: [nextCookies()],
+
+  // If your application runs on a port other than 3000, add the appropriate URL to trustedOrigins.
+  // trustedOrigins: ["http://localhost:3001"],
+});
