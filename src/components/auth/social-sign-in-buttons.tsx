@@ -11,7 +11,6 @@ import { ROUTES } from "@/lib/navigation-paths";
 
 type Provider = "google" | "github";
 
-// lucide-react doesn't ship brand logos, so the two marks are inlined.
 function GoogleIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -49,8 +48,6 @@ const PROVIDERS: { id: Provider; label: string; icon: ReactNode }[] = [
 ];
 
 type SocialSignInButtonsProps = {
-  // Called with a message when starting the sign-in fails, and with null when
-  // a new attempt starts (to clear an old message).
   onError: (message: string | null) => void;
 };
 
@@ -61,14 +58,9 @@ export function SocialSignInButtons({ onError }: SocialSignInButtonsProps) {
     setLoadingProvider(provider);
     onError(null);
 
-    // On success the browser leaves for Google/GitHub, so the spinner stays on
-    // until the page unloads. Only an error brings us back to this code.
     const { error } = await authClient.signIn.social({
       provider,
-      // Where the provider sends the user back to once they're signed in.
       callbackURL: ROUTES.DASHBOARD,
-      // Where they land if they cancel or something fails. Better Auth adds
-      // ?error=..., which <OAuthErrorAlert> turns into a message.
       errorCallbackURL: ROUTES.SIGN_IN,
     });
 

@@ -24,11 +24,8 @@ import { ROUTES } from "@/lib/navigation-paths";
 import { emailOnlySchema } from "@/validation/auth-validation";
 import type { EmailOnlyValues } from "@/validation/auth-validation";
 
-// How long to wait before another link can be sent.
 const RESEND_COOLDOWN_SECONDS = 60;
 
-// Better Auth sends people back here with ?error=... when a verification link
-// fails.
 const LINK_ERRORS: Record<string, string> = {
   TOKEN_EXPIRED: "That verification link has expired. Send yourself a new one.",
   INVALID_TOKEN: "That verification link isn't valid. Send yourself a new one.",
@@ -36,8 +33,6 @@ const LINK_ERRORS: Record<string, string> = {
 
 export function ResendVerificationForm() {
   const searchParams = useSearchParams();
-  // A GitHub/Google user with an unverified email arrives signed in, without
-  // ?email=, so fall back to the session's email.
   const { data: session } = authClient.useSession();
   const email = searchParams.get("email") ?? session?.user.email ?? "";
   const linkError = searchParams.get("error");
@@ -53,8 +48,6 @@ export function ResendVerificationForm() {
           }
         />
       )}
-      {/* A form's starting values are read once, so re-create the form when
-          the email arrives from the session. */}
       <EmailForm key={email} defaultEmail={email} />
     </>
   );
@@ -66,19 +59,16 @@ function EmailForm({ defaultEmail }: { defaultEmail: string }) {
   "use no memo";
 
   const [error, setError] = useState<string | null>(null);
-  // Seconds until another link can be sent. 0 means the button is ready.
   const [secondsLeft, setSecondsLeft] = useState(0);
 
-  // Count down by one every second until 0. Each tick schedules the next;
-  // the cleanup cancels a pending tick if the user leaves the page.
   useEffect(() => {
     if (secondsLeft <= 0) return;
+
     const timer = setTimeout(() => setSecondsLeft((s) => s - 1), 1_000);
+
     return () => clearTimeout(timer);
   }, [secondsLeft]);
 
-  // Clear an old error message when the page is hidden (see sign-in-form.tsx).
-  // The countdown is kept on purpose, so leaving and coming back can't skip it.
   useLayoutEffect(() => {
     return () => setError(null);
   }, []);
@@ -102,7 +92,7 @@ function EmailForm({ defaultEmail }: { defaultEmail: string }) {
     }
 
     toast.success("New link sent. Check your inbox.");
-    // Allow another send after a short wait, so the button can't spam the inbox.
+
     setSecondsLeft(RESEND_COOLDOWN_SECONDS);
   }
 

@@ -27,14 +27,10 @@ type PasswordFieldProps<
   fieldState: ControllerFieldState;
   label: string;
   placeholder?: string;
-  // "new-password" lets the browser suggest a strong password and save it;
-  // "current-password" lets it fill in a saved one.
   autoComplete: "new-password" | "current-password";
-  // Shown at the right of the label, e.g. a "Forgot password?" link.
   labelAction?: ReactNode;
 };
 
-// A password input with a show/hide button, for use inside a <Controller>.
 export function PasswordField<
   TFieldValues extends FieldValues,
   TName extends FieldPath<TFieldValues>,
@@ -48,7 +44,6 @@ export function PasswordField<
 }: PasswordFieldProps<TFieldValues, TName>) {
   const [visible, setVisible] = useState(false);
 
-  // Hide the password again when the page is hidden (see sign-in-form.tsx).
   useLayoutEffect(() => {
     return () => setVisible(false);
   }, []);

@@ -28,16 +28,10 @@ import { ROUTES } from "@/lib/navigation-paths";
 import { resetPasswordSchema } from "@/validation/auth-validation";
 import type { ResetPasswordValues } from "@/validation/auth-validation";
 
-// The link in the reset email goes to Better Auth first. It checks the link,
-// then sends the user here with:
-// - ?token=...              the link is valid: show the new-password form
-// - ?error=INVALID_TOKEN    the link expired or was already used
-// Render inside <Suspense>: it reads the URL's search params.
 export function ResetPasswordForm() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
   const linkError = searchParams.get("error");
-  // Also set if the link expires between opening the page and submitting.
   const [linkExpired, setLinkExpired] = useState(false);
 
   if (!token || linkError || linkExpired) {
@@ -49,9 +43,6 @@ export function ResetPasswordForm() {
   );
 }
 
-// ========================================
-// New-password form
-// ========================================
 function NewPasswordForm({
   token,
   onLinkExpired,
@@ -75,9 +66,8 @@ function NewPasswordForm({
     },
   });
 
-  // Clear the passwords and any old error when the page is hidden (see
-  // sign-in-form.tsx).
   const { reset } = form;
+
   useLayoutEffect(() => {
     return () => {
       reset();
@@ -88,8 +78,6 @@ function NewPasswordForm({
   async function onSubmit({ newPassword }: ResetPasswordValues) {
     setError(null);
 
-    // The server checks the password rules before using up the link (the
-    // hook in auth.ts), so a rejected password can be fixed and resubmitted.
     const { error } = await authClient.resetPassword({ newPassword, token });
 
     if (error) {
@@ -101,15 +89,10 @@ function NewPasswordForm({
       return;
     }
 
-    // Better Auth has also signed this account out everywhere
-    // (revokeSessionsOnPasswordReset), so the user signs in again.
     toast.success("Password updated. Sign in with your new password.");
 
     startTransition(() => {
-      // replace(): the Back button shouldn't return to a used reset link.
       router.replace(ROUTES.SIGN_IN);
-      // Empties the browser's router cache, in case it still holds
-      // signed-in pages from before the reset.
       router.refresh();
     });
   }
@@ -160,7 +143,6 @@ function NewPasswordForm({
               Update password
             </ActionButton>
 
-            {/* Error from the server, e.g. a password the rules reject */}
             <FormError message={error} />
           </FieldGroup>
         </form>
@@ -171,9 +153,6 @@ function NewPasswordForm({
   );
 }
 
-// ========================================
-// Expired or used link
-// ========================================
 function InvalidLinkCard() {
   return (
     <Card>

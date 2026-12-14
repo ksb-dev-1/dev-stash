@@ -12,8 +12,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-// Sun/moon button with a Light / Dark / System menu. The chosen option is
-// ticked, and next-themes remembers it in localStorage.
 export function ModeToggle() {
   const { theme, setTheme } = useTheme();
 
@@ -29,7 +27,6 @@ export function ModeToggle() {
           />
         }
       >
-        {/* CSS swaps the icons, so the right one shows before React loads */}
         <SunIcon className="scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
         <MoonIcon className="absolute scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
       </DropdownMenuTrigger>

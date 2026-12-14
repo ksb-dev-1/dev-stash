@@ -33,9 +33,6 @@ import { ROUTES } from "@/lib/navigation-paths";
 import { signUpSchema } from "@/validation/auth-validation";
 import type { SignUpValues } from "@/validation/auth-validation";
 
-// ========================================
-// Sign-up form component
-// ========================================
 export function SignUpForm() {
   // React Hook Form 7 isn't compatible with the React Compiler (support
   // arrives in v8, still in beta). Its docs say to opt such components out,
@@ -56,10 +53,8 @@ export function SignUpForm() {
     },
   });
 
-  // Next keeps a page you leave mounted but hidden (cacheComponents), so the
-  // form would still be filled in when you come back. This cleanup runs the
-  // moment the page is hidden: clear the fields and any old error message.
   const { reset } = form;
+
   useLayoutEffect(() => {
     return () => {
       reset();
@@ -67,8 +62,6 @@ export function SignUpForm() {
     };
   }, [reset]);
 
-  // Runs only when every field passes the zod schema. `email` and `name`
-  // arrive already trimmed, because the resolver returns zod's parsed output.
   async function onSubmit({ name, email, password }: SignUpValues) {
     setError(null);
 
@@ -76,8 +69,6 @@ export function SignUpForm() {
       name,
       email,
       password,
-      // Where the link in the verification email sends the user. That page
-      // handles success (signed in, so on to the dashboard) and expired links.
       callbackURL: ROUTES.VERIFY_EMAIL,
     });
 
@@ -86,12 +77,8 @@ export function SignUpForm() {
       return;
     }
 
-    // No session yet: the user must click the link in the email first. Better
-    // Auth answers the same way when the email already has an account, so this
-    // form can't be used to find out who has signed up.
     toast.success("Account created. Check your email to verify it.");
 
-    // Keeps the button's spinner on until the next page has loaded.
     startTransition(() => {
       router.push(`${ROUTES.VERIFY_EMAIL}?email=${encodeURIComponent(email)}`);
     });
@@ -107,12 +94,10 @@ export function SignUpForm() {
       </CardHeader>
 
       <CardContent>
-        {/* Error from the server (rate limit, network, ...) */}
         <FormError message={error} className="mb-4" />
 
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <FieldGroup>
-            {/* Name */}
             <Controller
               name="name"
               control={form.control}
@@ -133,7 +118,6 @@ export function SignUpForm() {
               )}
             />
 
-            {/* Email */}
             <Controller
               name="email"
               control={form.control}
@@ -155,7 +139,6 @@ export function SignUpForm() {
               )}
             />
 
-            {/* Password */}
             <Controller
               name="password"
               control={form.control}
@@ -170,7 +153,6 @@ export function SignUpForm() {
               )}
             />
 
-            {/* Confirm password */}
             <Controller
               name="passwordConfirmation"
               control={form.control}

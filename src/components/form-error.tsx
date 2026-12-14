@@ -8,8 +8,6 @@ type FormErrorProps = {
   className?: string;
 };
 
-// One look for every error message in a form: light red background, icon,
-// and a short fade-in. Renders nothing when there's no message.
 export function FormError({ message, className }: FormErrorProps) {
   if (!message) return null;
 

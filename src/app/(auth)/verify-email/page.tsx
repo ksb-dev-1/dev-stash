@@ -18,18 +18,8 @@ export const metadata: Metadata = {
   title: "Verify your email",
 };
 
-// Three ways to arrive here:
-// 1. Right after sign-up (?email=...): "check your inbox".
-// 2. From the link in the email. Success: Better Auth has verified the email
-//    and signed the user in, so we show "Email verified" and move on to the
-//    dashboard. Failure: Better Auth adds ?error=TOKEN_EXPIRED (or similar),
-//    shown by the form.
-// 3. Signed in with GitHub/Google but the email isn't verified yet
-//    (getCurrentUser() sends them here).
 export default function VerifyEmailPage() {
   return (
-    // The session decides which card to show, and reading it needs the
-    // request, so the whole card streams in inside <Suspense>.
     <Suspense fallback={<LoadingCard />}>
       <VerifyEmailContent />
     </Suspense>

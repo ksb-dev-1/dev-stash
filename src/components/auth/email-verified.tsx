@@ -17,22 +17,17 @@ import {
 } from "@/components/ui/card";
 import { ROUTES } from "@/lib/navigation-paths";
 
-// How long the success message stays before moving on to the dashboard.
 const REDIRECT_DELAY_MS = 2_000;
 
-// Shown on /verify-email once the user's email is verified: after clicking
-// the link in the email, Better Auth verifies it, signs them in and sends
-// them back here.
 export function EmailVerified() {
   const router = useRouter();
 
   useEffect(() => {
-    // replace(), not push(): the Back button shouldn't return to this page.
     const timer = setTimeout(
       () => router.replace(ROUTES.DASHBOARD),
       REDIRECT_DELAY_MS,
     );
-    // If the user clicks the button first (or leaves), cancel the timer.
+
     return () => clearTimeout(timer);
   }, [router]);
 

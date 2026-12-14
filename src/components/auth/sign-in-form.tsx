@@ -37,23 +37,15 @@ import { ROUTES } from "@/lib/navigation-paths";
 import { signInSchema } from "@/validation/auth-validation";
 import type { SignInValues } from "@/validation/auth-validation";
 
-// ========================================
-// Sign-in form component
-// ========================================
 export function SignInForm() {
   // React Hook Form 7 isn't compatible with the React Compiler; see
   // sign-up-form.tsx.
   "use no memo";
 
   const router = useRouter();
-  // Two separate errors, each shown next to what caused it:
-  // - error: the email/password form, shown below the Sign in button
-  // - socialError: starting Google/GitHub sign-in, shown above those buttons
   const [error, setError] = useState<string | null>(null);
   const [socialError, setSocialError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-  // True once sign-in succeeded and the browser is on its way to the
-  // dashboard, so the button can't be clicked again in the meantime.
   const [redirecting, setRedirecting] = useState(false);
 
   const form = useForm<SignInValues>({
@@ -71,19 +63,11 @@ export function SignInForm() {
     const { error } = await authClient.signIn.email({
       email,
       password,
-      // false: the session cookie is deleted when the browser closes.
-      // true: the user stays signed in for 7 days (extended while active).
       rememberMe,
-      // Two uses:
-      // 1. On success, Better Auth sends the browser here (a full page load).
-      // 2. If the email isn't verified, Better Auth emails a fresh link
-      //    (sendOnSignIn) and this is where that link lands once clicked.
       callbackURL: ROUTES.DASHBOARD,
     });
 
     if (error) {
-      // Not verified yet: a new link is already on its way (sendOnSignIn), so
-      // send them to the page that says "check your email" and can resend.
       if (error.code === "EMAIL_NOT_VERIFIED") {
         toast.warning(getAuthErrorMessage(error));
         startTransition(() => {
@@ -97,15 +81,11 @@ export function SignInForm() {
       setError(getAuthErrorMessage(error));
       return;
     }
-
-    // Success: Better Auth is already navigating to callbackURL.
     setRedirecting(true);
   }
 
-  // Next keeps a page you leave mounted but hidden (cacheComponents), so the
-  // form would still be filled in when you come back. This cleanup runs the
-  // moment the page is hidden: clear the password and any old error message.
   const { reset } = form;
+
   useLayoutEffect(() => {
     return () => {
       reset();
@@ -124,13 +104,10 @@ export function SignInForm() {
       </CardHeader>
 
       <CardContent className="gap-6">
-        {/* Error from a failed Google/GitHub sign-in (?error= in the URL).
-            Reading the URL needs <Suspense>. */}
         <Suspense fallback={null}>
           <OAuthErrorAlert />
         </Suspense>
 
-        {/* Error from starting a Google/GitHub sign-in */}
         <FormError message={socialError} />
 
         <SocialSignInButtons onError={setSocialError} />
@@ -141,7 +118,6 @@ export function SignInForm() {
 
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <FieldGroup>
-            {/* Email */}
             <Controller
               name="email"
               control={form.control}
@@ -162,8 +138,6 @@ export function SignInForm() {
                 </Field>
               )}
             />
-
-            {/* Password */}
             <Controller
               name="password"
               control={form.control}
@@ -185,8 +159,6 @@ export function SignInForm() {
                 />
               )}
             />
-
-            {/* Remember me */}
             <Controller
               name="rememberMe"
               control={form.control}
@@ -208,7 +180,6 @@ export function SignInForm() {
               Sign in
             </ActionButton>
 
-            {/* Error from the email form, e.g. "Wrong email or password." */}
             <FormError message={error} />
           </FieldGroup>
         </form>

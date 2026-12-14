@@ -7,8 +7,6 @@ type ActionButtonProps = ComponentProps<typeof Button> & {
   loading?: boolean;
 };
 
-// A submit button that shows a spinner and can't be clicked twice while a
-// request is running.
 export function ActionButton({
   loading = false,
   disabled,

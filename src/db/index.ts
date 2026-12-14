@@ -6,9 +6,6 @@ import { requireEnv } from "@/lib/env";
 
 import * as schema from "./schema";
 
-// Neon's WebSocket driver: a real Postgres session per connection, so
-// interactive transactions (db.transaction) work. Node 24 has a built-in
-// WebSocket, so no `ws` package is needed.
 const pool = new Pool({ connectionString: requireEnv("DATABASE_URL") });
 
 // Drizzle v1 relations ("Relations Parts" in the Drizzle docs):
