@@ -3,14 +3,12 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { itemType } from "@/db/schema";
-
-const slugs: string[] = itemType.enumValues.map((type) => `${type}s`);
+import { ITEM_TYPES, getItemTypeBySlug } from "@/lib/item-types";
 
 type Params = PageProps<"/items/[type]">["params"];
 
 export function generateStaticParams() {
-  return slugs.map((type) => ({ type }));
+  return ITEM_TYPES.map(({ slug }) => ({ type: slug }));
 }
 
 export default function ItemsPage({ params }: PageProps<"/items/[type]">) {
@@ -23,16 +21,15 @@ export default function ItemsPage({ params }: PageProps<"/items/[type]">) {
 
 async function ItemsHeader({ params }: { params: Params }) {
   const { type } = await params;
+  const itemType = getItemTypeBySlug(type);
 
-  if (!slugs.includes(type)) notFound();
-
-  const title = type.charAt(0).toUpperCase() + type.slice(1);
+  if (!itemType) notFound();
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">{title}</h1>
+      <h1 className="text-2xl font-bold">{itemType.label}</h1>
       <p className="mt-1 text-muted-foreground">
-        Your {type} will show up here.
+        Your {itemType.label.toLowerCase()} will show up here.
       </p>
     </div>
   );
