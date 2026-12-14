@@ -1,4 +1,4 @@
-import { Instrument_Sans } from "next/font/google";
+import { Mulish } from "next/font/google";
 
 import type { Metadata } from "next";
 import { ThemeProvider } from "next-themes";
@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 import "./globals.css";
 
-const instrumentSans = Instrument_Sans({
+const fontFamily = Mulish({
   subsets: ["latin"],
   variable: "--font-sans",
 });
@@ -22,12 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={cn(
-        "h-full",
-        "antialiased",
-        "font-sans",
-        instrumentSans.variable,
-      )}
+      className={cn("h-full", "antialiased", "font-sans", fontFamily.variable)}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">

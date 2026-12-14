@@ -37,9 +37,9 @@ export function Navbar() {
   }
 
   return (
-    <header className="border-b">
-      <nav className="mx-auto flex h-14 w-full items-center justify-between px-4">
-        <Link href={ROUTES.HOME} className="font-semibold">
+    <header className="h-(--navbar-height) border-b w-full">
+      <nav className="h-full mx-auto flex items-center justify-between px-4">
+        <Link href={ROUTES.HOME} className="font-bold text-xl">
           DevStash
         </Link>
         <div className="flex items-center gap-3">

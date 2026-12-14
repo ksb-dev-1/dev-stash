@@ -22,7 +22,7 @@ export function ModeToggle() {
           <Button
             variant="outline"
             size="icon"
-            className="relative"
+            className="relative rounded-full"
             aria-label="Change theme"
           />
         }
