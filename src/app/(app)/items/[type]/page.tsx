@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { getCurrentUser } from "@/lib/session";
 
 export default function ItemsPage({
   params,
@@ -15,6 +16,8 @@ export default function ItemsPage({
 }
 
 async function ItemsHeader({ params }: { params: Promise<{ type: string }> }) {
+  await getCurrentUser();
+
   const { type } = await params;
 
   return (
