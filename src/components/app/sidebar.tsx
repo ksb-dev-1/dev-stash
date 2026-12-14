@@ -18,8 +18,6 @@ const MOCK_COUNTS: Record<ItemType, number> = {
   link: 8,
 };
 
-// The desktop sidebar. On phones it's hidden, and the same SidebarNav shows
-// in the menu that MobileSidebar opens instead.
 export function Sidebar() {
   return (
     <aside className="hidden w-65 overflow-y-auto border-r bg-card md:block">
@@ -30,20 +28,14 @@ export function Sidebar() {
 
 export function SidebarNav() {
   return (
-    <div className="flex flex-col divide-y p-4 text-sm">
-      <div className="py-4 first:pt-0">
-        <div className="-mx-2 space-y-1">
-          <SidebarLink href={ROUTES.DASHBOARD} icon={House} label="Home" />
-          <SidebarLink
-            href={ROUTES.FAVOURITES}
-            icon={Star}
-            label="Favourites"
-          />
-        </div>
+    <div className="flex flex-col p-4 text-sm">
+      <div className="pb-4">
+        <SidebarLink href={ROUTES.DASHBOARD} icon={House} label="Home" />
+        <SidebarLink href={ROUTES.FAVOURITES} icon={Star} label="Favourites" />
       </div>
       <div className="py-4">
         <SidebarHeading>Types</SidebarHeading>
-        <div className="-mx-2 mt-2 space-y-1">
+        <div className="mt-2">
           {ITEM_TYPES.map(({ type, label, slug, icon, color }) => (
             <SidebarLink
               key={type}

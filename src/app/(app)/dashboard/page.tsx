@@ -1,7 +1,7 @@
 export default function DashboardPage() {
   return (
     <div>
-      <p>Dashboard</p>
+      <h1 className="text-2xl font-bold">Dashboard</h1>
       <p>Collections</p>
       <p>Pinned</p>
     </div>

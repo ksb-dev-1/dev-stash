@@ -75,8 +75,3 @@ export const ITEM_TYPES: ItemTypeInfo[] = [
     color: "text-emerald-500",
   },
 ];
-
-// Finds the type for a URL like /items/snippets. Undefined for anything else.
-export function getItemTypeBySlug(slug: string) {
-  return ITEM_TYPES.find((itemType) => itemType.slug === slug);
-}
