@@ -7,9 +7,12 @@ import { nextCookies } from "better-auth/next-js";
 
 import { db } from "@/db";
 import * as schema from "@/db/schema";
-import { sendResetPasswordEmail, sendVerificationEmail } from "@/lib/email";
+import {
+  sendResetPasswordEmail,
+  sendVerificationEmail,
+} from "@/emails/lib/email";
 import { requireEnv } from "@/lib/env";
-import { passwordSchema } from "@/validation/auth/auth-validation";
+import { passwordSchema } from "@/validation/auth-validation";
 
 // The endpoints that set a password, and the body field that holds it.
 const PASSWORD_FIELD_BY_PATH: Record<string, "password" | "newPassword"> = {

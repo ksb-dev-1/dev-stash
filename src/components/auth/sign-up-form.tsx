@@ -30,8 +30,8 @@ import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
 import { ROUTES } from "@/lib/navigation-paths";
-import { signUpSchema } from "@/validation/auth/auth-validation";
-import type { SignUpValues } from "@/validation/auth/auth-validation";
+import { signUpSchema } from "@/validation/auth-validation";
+import type { SignUpValues } from "@/validation/auth-validation";
 
 // ========================================
 // Sign-up form component

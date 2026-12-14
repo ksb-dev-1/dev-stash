@@ -25,8 +25,8 @@ import { FieldGroup } from "@/components/ui/field";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
 import { ROUTES } from "@/lib/navigation-paths";
-import { resetPasswordSchema } from "@/validation/auth/auth-validation";
-import type { ResetPasswordValues } from "@/validation/auth/auth-validation";
+import { resetPasswordSchema } from "@/validation/auth-validation";
+import type { ResetPasswordValues } from "@/validation/auth-validation";
 
 // The link in the reset email goes to Better Auth first. It checks the link,
 // then sends the user here with:

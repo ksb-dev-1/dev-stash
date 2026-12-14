@@ -3,8 +3,8 @@ import type { ReactElement } from "react";
 import { render } from "react-email";
 import { Resend } from "resend";
 
-import ResetPasswordEmail from "@/emails/reset-password";
-import VerifyEmail from "@/emails/verify-email";
+import ResetPasswordEmail from "@/emails/components/reset-password";
+import VerifyEmail from "@/emails/components/verify-email";
 import { requireEnv } from "@/lib/env";
 
 const resend = new Resend(requireEnv("AUTH_RESEND_KEY"));

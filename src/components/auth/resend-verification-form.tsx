@@ -21,8 +21,8 @@ import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
 import { ROUTES } from "@/lib/navigation-paths";
-import { emailOnlySchema } from "@/validation/auth/auth-validation";
-import type { EmailOnlyValues } from "@/validation/auth/auth-validation";
+import { emailOnlySchema } from "@/validation/auth-validation";
+import type { EmailOnlyValues } from "@/validation/auth-validation";
 
 // How long to wait before another link can be sent.
 const RESEND_COOLDOWN_SECONDS = 60;

@@ -34,8 +34,8 @@ import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
 import { ROUTES } from "@/lib/navigation-paths";
-import { signInSchema } from "@/validation/auth/auth-validation";
-import type { SignInValues } from "@/validation/auth/auth-validation";
+import { signInSchema } from "@/validation/auth-validation";
+import type { SignInValues } from "@/validation/auth-validation";
 
 // ========================================
 // Sign-in form component
