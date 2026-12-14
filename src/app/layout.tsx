@@ -15,7 +15,7 @@ const instrumentSans = Instrument_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "BetterAuth",
+  title: "DevStash",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -28,8 +28,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         "font-sans",
         instrumentSans.variable,
       )}
-      // next-themes adds the "dark" class to <html> before React loads, so
-      // the server's HTML and the browser's differ here on purpose.
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
@@ -41,7 +39,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           <Navbar />
           {children}
-          {/* Inside the provider, so toasts follow the chosen theme */}
           <Toaster />
         </ThemeProvider>
       </body>

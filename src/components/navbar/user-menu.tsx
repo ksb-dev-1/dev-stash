@@ -24,8 +24,6 @@ type UserMenuProps = {
   image?: string | null;
 };
 
-// The avatar in the navbar. Clicking it opens a menu with the user's name and
-// email, a link to the dashboard, and Sign out.
 export function UserMenu({ name, email, image }: UserMenuProps) {
   const router = useRouter();
   const { signOut, signingOut } = useSignOut();
@@ -38,12 +36,11 @@ export function UserMenu({ name, email, image }: UserMenuProps) {
       >
         <Avatar>
           {image && <AvatarImage src={image} alt="" />}
-          {/* Shown while the picture loads, or if there isn't one */}
           <AvatarFallback>{name.charAt(0).toUpperCase()}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-56 mt-2">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex flex-col gap-0.5">
             <span className="truncate text-sm text-foreground">{name}</span>
