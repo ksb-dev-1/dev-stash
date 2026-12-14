@@ -49,8 +49,10 @@ export const auth = betterAuth({
 
   emailVerification: {
     sendOnSignUp: true,
-    // An unverified user who tries to sign in gets a fresh link.
-    sendOnSignIn: true,
+    // Off, because Better Auth would build that link from the sign-in form's
+    // callbackURL (/dashboard), where an expired-link error is lost. The
+    // sign-in form sends the email itself instead, with a /verify-email link.
+    sendOnSignIn: false,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
       await sendVerificationEmail({ to: user.email, name: user.name, url });

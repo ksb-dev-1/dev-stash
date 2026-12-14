@@ -68,8 +68,19 @@ export function SignInForm() {
     });
 
     if (error) {
+      // Right password, but the email isn't verified yet. Send a fresh link
+      // that comes back to /verify-email, where an expired link is explained.
       if (error.code === "EMAIL_NOT_VERIFIED") {
-        toast.warning(getAuthErrorMessage(error));
+        const { error: sendError } = await authClient.sendVerificationEmail({
+          email,
+          callbackURL: ROUTES.VERIFY_EMAIL,
+        });
+
+        toast.warning(
+          sendError
+            ? "Please verify your email first."
+            : getAuthErrorMessage(error),
+        );
         startTransition(() => {
           router.push(
             `${ROUTES.VERIFY_EMAIL}?email=${encodeURIComponent(email)}`,
