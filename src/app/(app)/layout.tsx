@@ -9,7 +9,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <Sidebar />
       <div className="flex flex-1 flex-col">
         <Topbar />
-        <main className="flex-1 overflow-y-auto p-4 mx-auto max-w-6xl w-full bg-gray-800">
+        <main className="flex-1 overflow-y-auto p-4 mx-auto max-w-6xl w-full">
           {children}
         </main>
       </div>
