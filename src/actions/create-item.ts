@@ -1,5 +1,7 @@
 "use server";
 
+import { updateTag } from "next/cache";
+
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -47,6 +49,8 @@ export async function createItem(
         url: "url" in data ? data.url : null,
       })
       .returning({ id: item.id });
+
+    updateTag(`items:${userId}`);
 
     return { ok: true, id: created.id };
   } catch (error) {
