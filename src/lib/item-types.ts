@@ -75,3 +75,7 @@ export const ITEM_TYPES: ItemTypeInfo[] = [
     color: "text-emerald-500",
   },
 ];
+
+export function getItemTypeBySlug(slug: string) {
+  return ITEM_TYPES.find((info) => info.slug === slug);
+}
