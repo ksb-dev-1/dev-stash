@@ -25,9 +25,7 @@ const contentSchema = z.object({
 });
 
 // Individual schemas
-export const snippetSchema = baseSchema.extend({
-  type: z.literal("snippet"),
-  ...contentSchema.shape,
+const languageSchema = z.object({
   language: z
     .string()
     .trim()
@@ -35,9 +33,16 @@ export const snippetSchema = baseSchema.extend({
     .optional(),
 });
 
+export const snippetSchema = baseSchema.extend({
+  type: z.literal("snippet"),
+  ...contentSchema.shape,
+  ...languageSchema.shape,
+});
+
 export const commandSchema = baseSchema.extend({
   type: z.literal("command"),
   ...contentSchema.shape,
+  ...languageSchema.shape,
 });
 
 export const promptSchema = baseSchema.extend({
