@@ -1,6 +1,7 @@
 {
   "plugins": ["@trivago/prettier-plugin-sort-imports"],
   "importOrder": [
+    "^server-only$",
     "^react$",
     "^next/(.*)$",
     "<THIRD_PARTY_MODULES>",
