@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 
-import { MobileSidebar } from "@/components/app/mobile-sidebar";
-import { SidebarNav } from "@/components/app/sidebar";
+import { MobileSidebar } from "@/components/dashboard/mobile-sidebar";
+import { SidebarNav } from "@/components/dashboard/sidebar";
 import { Button } from "@/components/ui/button";
 
 export function Topbar() {

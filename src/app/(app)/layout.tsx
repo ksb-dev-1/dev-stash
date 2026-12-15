@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Sidebar } from "@/components/app/sidebar";
-import { Topbar } from "@/components/app/topbar";
+import { Sidebar } from "@/components/dashboard/sidebar";
+import { Topbar } from "@/components/dashboard/topbar";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
