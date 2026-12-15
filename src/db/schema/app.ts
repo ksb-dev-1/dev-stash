@@ -145,26 +145,6 @@ export const subscription = pgTable("subscription", {
     .notNull(),
 });
 
-export const itemVersion = pgTable(
-  "item_version",
-  {
-    id: text("id")
-      .primaryKey()
-      .$defaultFn(() => crypto.randomUUID()),
-    itemId: text("item_id")
-      .notNull()
-      .references(() => item.id, { onDelete: "cascade" }),
-    // A copy of the item's values BEFORE an edit.
-    title: text("title").notNull(),
-    description: text("description"),
-    content: text("content"),
-    language: text("language"),
-    url: text("url"),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-  },
-  (table) => [index("item_version_item_id_idx").on(table.itemId)],
-);
-
 // Drizzle v1 relations for the app tables.
 //
 // Relation parts are merged with a shallow spread in src/db/index.ts, so a
@@ -181,7 +161,6 @@ export const appRelations = defineRelationsPart(
     tag,
     itemTag,
     subscription,
-    itemVersion,
   },
   (r) => ({
     item: {
@@ -194,10 +173,6 @@ export const appRelations = defineRelationsPart(
       tags: r.many.tag({
         from: r.item.id.through(r.itemTag.itemId),
         to: r.tag.id.through(r.itemTag.tagId),
-      }),
-      versions: r.many.itemVersion({
-        from: r.item.id,
-        to: r.itemVersion.itemId,
       }),
     },
     collection: {
@@ -216,9 +191,6 @@ export const appRelations = defineRelationsPart(
     },
     subscription: {
       user: r.one.user({ from: r.subscription.userId, to: r.user.id }),
-    },
-    itemVersion: {
-      item: r.one.item({ from: r.itemVersion.itemId, to: r.item.id }),
     },
   }),
 );

@@ -8,5 +8,5 @@
 // npx auth@latest generate --config src/lib/auth.ts --output src/db/schema/auth.ts
 export * from "./auth";
 
-// App tables: items, collections, tags, subscriptions, item versions.
+// App tables: items, collections, tags, subscriptions.
 export * from "./app";
