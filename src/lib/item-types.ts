@@ -54,6 +54,13 @@ export const ITEM_TYPES: ItemTypeInfo[] = [
     color: "text-yellow-500",
   },
   {
+    type: "link",
+    label: "Links",
+    slug: "links",
+    icon: LinkIcon,
+    color: "text-emerald-500",
+  },
+  {
     type: "file",
     label: "Files",
     slug: "files",
@@ -66,13 +73,6 @@ export const ITEM_TYPES: ItemTypeInfo[] = [
     slug: "images",
     icon: ImageIcon,
     color: "text-pink-500",
-  },
-  {
-    type: "link",
-    label: "Links",
-    slug: "links",
-    icon: LinkIcon,
-    color: "text-emerald-500",
   },
 ];
 
