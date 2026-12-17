@@ -1,22 +1,12 @@
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 
 import Link from "next/link";
 
 import { House, type LucideIcon, Star } from "lucide-react";
 
+import { getItemCounts } from "@/data/items";
 import { ITEM_TYPES, type ItemType } from "@/lib/item-types";
 import { ROUTES } from "@/lib/navigation-paths";
-
-// Fake counts until items come from the database.
-const MOCK_COUNTS: Record<ItemType, number> = {
-  snippet: 24,
-  prompt: 18,
-  command: 15,
-  note: 12,
-  file: 5,
-  image: 3,
-  link: 8,
-};
 
 export function Sidebar() {
   return (
@@ -36,16 +26,9 @@ export function SidebarNav() {
       <div className="py-4">
         <SidebarHeading>Types</SidebarHeading>
         <div className="mt-2">
-          {ITEM_TYPES.map(({ type, label, slug, icon, color }) => (
-            <SidebarLink
-              key={type}
-              href={`${ROUTES.ITEMS}/${slug}`}
-              icon={icon}
-              iconClassName={color}
-              label={label}
-              count={MOCK_COUNTS[type]}
-            />
-          ))}
+          <Suspense fallback={<TypeLinks />}>
+            <TypeLinksWithCounts />
+          </Suspense>
         </div>
       </div>
       <div className="py-4">
@@ -54,6 +37,24 @@ export function SidebarNav() {
       </div>
     </div>
   );
+}
+
+async function TypeLinksWithCounts() {
+  const counts = await getItemCounts();
+  return <TypeLinks counts={counts} />;
+}
+
+function TypeLinks({ counts }: { counts?: Record<ItemType, number> }) {
+  return ITEM_TYPES.map(({ type, label, slug, icon, color }) => (
+    <SidebarLink
+      key={type}
+      href={`${ROUTES.ITEMS}/${slug}`}
+      icon={icon}
+      iconClassName={color}
+      label={label}
+      count={counts?.[type]}
+    />
+  ));
 }
 
 function SidebarHeading({ children }: { children: ReactNode }) {
