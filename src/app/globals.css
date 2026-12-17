@@ -6,6 +6,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark) !important;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

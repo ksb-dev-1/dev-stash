@@ -10,6 +10,7 @@ import { createItem } from "@/actions/create-item";
 import { ActionButton } from "@/components/action-button";
 import { FormError } from "@/components/form-error";
 import { CodeEditor } from "@/components/items/code-editor";
+import { ItemTypeBadge } from "@/components/items/item-type-badge";
 import { MarkdownEditor } from "@/components/items/markdown-editor";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,7 +37,6 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { CODE_LANGUAGES, getLanguageLabel } from "@/lib/code-languages";
 import { ITEM_TYPES } from "@/lib/item-types";
-import { cn } from "@/lib/utils";
 import { type ItemFormValues, itemSchema } from "@/validation/item-validation";
 
 const TYPE_OPTIONS = ITEM_TYPES.filter(
@@ -75,26 +75,6 @@ function TypeOption({ type }: { type: string }) {
     <span className="flex items-center gap-2">
       <Icon className={option.color} size={16} />
       {option.label}
-    </span>
-  );
-}
-
-function TypeBadge({ type }: { type: string }) {
-  const option = ITEM_TYPES.find((itemType) => itemType.type === type);
-
-  if (!option) return null;
-
-  const Icon = option.icon;
-
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "flex size-9 shrink-0 items-center justify-center rounded-full bg-current/15",
-        option.color,
-      )}
-    >
-      <Icon size={18} />
     </span>
   );
 }
@@ -141,15 +121,13 @@ export function NewItemForm({ onSuccess }: { onSuccess: () => void }) {
     >
       <DialogHeader>
         <div className="flex items-center gap-3">
-          <TypeBadge type={type} />
+          <ItemTypeBadge type={type} />
           <DialogTitle>Create New Item</DialogTitle>
         </div>
         <DialogDescription>
           Save a snippet, command, prompt, note or link.
         </DialogDescription>
       </DialogHeader>
-
-      <FormError message={error} />
 
       <FieldGroup>
         <Controller
@@ -311,6 +289,8 @@ export function NewItemForm({ onSuccess }: { onSuccess: () => void }) {
           />
         )}
       </FieldGroup>
+
+      <FormError message={error} />
 
       <DialogFooter>
         <DialogClose

@@ -5,7 +5,13 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 
-export function CopyButton({ text }: { text: string }) {
+export function CopyButton({
+  text,
+  iconOnly = false,
+}: {
+  text: string;
+  iconOnly?: boolean;
+}) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
@@ -13,6 +19,22 @@ export function CopyButton({ text }: { text: string }) {
     } catch {
       toast.error("Couldn't copy. Please copy it manually.");
     }
+  }
+
+  if (iconOnly) {
+    return (
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        onClick={copy}
+        disabled={!text}
+        aria-label="Copy"
+        className="text-muted-foreground"
+      >
+        <Copy />
+      </Button>
+    );
   }
 
   return (
