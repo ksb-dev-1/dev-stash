@@ -80,17 +80,17 @@ export function CodeEditor({
           updateHeight();
         }}
         options={{
-          ariaLabel: "Content",
+          ariaLabel: "Content", // what screen readers call the editor
           fontSize: 13,
-          minimap: { enabled: false },
-          scrollBeyondLastLine: false,
-          wordWrap: "on",
-          tabSize: 2,
-          folding: false,
-          lineNumbersMinChars: 3,
-          overviewRulerLanes: 0,
+          minimap: { enabled: false }, // hide the small code preview on the right
+          scrollBeyondLastLine: false, // no empty space after the last line
+          wordWrap: "on", // long lines wrap instead of scrolling sideways
+          tabSize: 2, // Tab key = 2 spaces
+          folding: false, // no arrows to collapse code blocks
+          lineNumbersMinChars: 3, // narrower line number column
+          overviewRulerLanes: 0, // hide the marker strip on the right edge
           padding: { top: 8, bottom: 8 },
-          automaticLayout: true,
+          automaticLayout: true, // resize when the dialog changes size
           scrollbar: { alwaysConsumeMouseWheel: false },
         }}
       />
